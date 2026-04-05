@@ -10,8 +10,44 @@ keywords = ["esp-hal", "embedded", "esp32"]
 categories = ["development-tools::embedded"]
 edition = "2024"
 
+
 [dependencies]
-embassy-net = { version = "0.4.0", features = ["tcp"] }
-embassy-executor = { version = "0.5.0" }
+# Async
+embassy-executor = { version = "0.9.1", features = ["defmt"] }
+embassy-time = { version = "0.5.0", features = ["defmt"] }
+
+# WIFI
+esp-radio = { version = "0.17.0", features = [
+  "ble",
+  "coex",
+  "defmt",
+  "esp-alloc",
+  "esp32s3",
+  "smoltcp",
+  "unstable",
+  "wifi",
+] }
+embassy-net = { version = "0.7.1", features = [
+  "defmt",
+  "dhcpv4",
+  "medium-ethernet",
+  "tcp",
+  "udp",
+] }
+smoltcp = { version = "0.12.0", default-features = false, features = [
+  "defmt",
+  "medium-ethernet",
+  "multicast",
+  "proto-dhcpv4",
+  "proto-dns",
+  "proto-ipv4",
+  "socket-dns",
+  "socket-icmp",
+  "socket-raw",
+  "socket-tcp",
+  "socket-udp",
+] }
+trouble-host = { version = "0.5.0", features = ["gatt"] }
+
 embedded-io = "0.6.1"
 heapless = "0.8.0"
