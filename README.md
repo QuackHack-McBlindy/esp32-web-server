@@ -3,7 +3,8 @@
 in `Carggo.toml`:  
 
 ```bash
-esp32-web-server = { git = "https://github.com/QuackHack-McBlindy/esp32-web-server", branch = "main" }
+[dependencies]
+esp32-web-server = "0.1.0"
 ``` 
 
 
