@@ -5,10 +5,10 @@ runner = "espflash flash --monitor --chip esp32s3 --log-format defmt"
 DEFMT_LOG="info"
 
 [build]
-rustflags = [
-  "-C", "link-arg=-nostartfiles",
-  "stack-protector=all",
-]
+#rustflags = [
+#  "-C", "link-arg=-nostartfiles",
+#  "stack-protector=all",
+##]
 
 target = "xtensa-esp32s3-none-elf"
 
