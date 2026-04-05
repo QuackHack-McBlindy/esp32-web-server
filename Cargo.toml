@@ -1,0 +1,19 @@
+[package]
+name = "esp32-web-server"
+version = "0.1.0"
+authors = ["QuackHack-McBlindy"]
+license = "MIT"
+description = "esp32 no_std web-server library"
+repository = "https://github.com/QuackHack-McBlindy/esp32-web-server-rs"
+readme = "README.md"
+keywords = ["esp-hal", "embedded", "esp32"]
+categories = ["development-tools::embedded"]
+edition = "2024"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+embassy-net = { version = "0.4.0", features = ["tcp"] }
+embassy-executor = { version = "0.5.0" }
+embedded-io = "0.6.1"
+heapless = "0.8.0"
