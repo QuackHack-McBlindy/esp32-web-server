@@ -1,14 +1,10 @@
 #![no_std]
-#![no_main]
 
-use core::future::Future;
 use core::marker::PhantomData;
 use embassy_net::tcp::{Error, TcpSocket};
 use embassy_net::Stack;
 use embedded_io_async::Write;
-use heapless::String;
 
-// ---------- Response and WebServer (fixed) ----------
 #[derive(Debug, Clone)]
 pub struct Response<'a> {
     pub status: &'a str,
@@ -33,30 +29,33 @@ impl<'a> Response<'a> {
         }
     }
 
-    pub async fn write_to<W: Write>(&self, socket: &mut W) -> Result<(), Error> {
-        socket.write_all(b"HTTP/1.1 ").await?;
-        socket.write_all(self.status.as_bytes()).await?;
-        socket.write_all(b"\r\n").await?;
+    pub async fn write_to<W: Write>(&self, socket: &mut W) -> Result<(), Error>
+    where
+        <W as embedded_io_async::ErrorType>::Error: Into<Error>,
+    {
+        socket.write_all(b"HTTP/1.1 ").await.map_err(Into::into)?;
+        socket.write_all(self.status.as_bytes()).await.map_err(Into::into)?;
+        socket.write_all(b"\r\n").await.map_err(Into::into)?;
         for (name, value) in self.headers {
-            socket.write_all(name.as_bytes()).await?;
-            socket.write_all(b": ").await?;
-            socket.write_all(value.as_bytes()).await?;
-            socket.write_all(b"\r\n").await?;
+            socket.write_all(name.as_bytes()).await.map_err(Into::into)?;
+            socket.write_all(b": ").await.map_err(Into::into)?;
+            socket.write_all(value.as_bytes()).await.map_err(Into::into)?;
+            socket.write_all(b"\r\n").await.map_err(Into::into)?;
         }
-        socket.write_all(b"\r\n").await?;
-        socket.write_all(self.body).await?;
+        socket.write_all(b"\r\n").await.map_err(Into::into)?;
+        socket.write_all(self.body).await.map_err(Into::into)?;
         Ok(())
     }
 }
 
-pub struct WebServer<const RX_BUF_SIZE: usize, const TX_BUF_SIZE: usize> {
-    stack: Stack<'static>,
+pub struct WebServer<D: embassy_net::Driver, const RX: usize, const TX: usize> {
+    stack: Stack<D>,
     port: u16,
-    _phantom: PhantomData<[u8; RX_BUF_SIZE]>,
+    _phantom: PhantomData<[u8; RX]>,
 }
 
-impl<const RX: usize, const TX: usize> WebServer<RX, TX> {
-    pub fn new(stack: Stack<'static>, port: u16) -> Self {
+impl<D: embassy_net::Driver, const RX: usize, const TX: usize> WebServer<D, RX, TX> {
+    pub fn new(stack: Stack<D>, port: u16) -> Self {
         Self {
             stack,
             port,
@@ -64,23 +63,28 @@ impl<const RX: usize, const TX: usize> WebServer<RX, TX> {
         }
     }
 
-    // Handler is a function pointer (or any Fn that is 'static + Copy)
-    pub async fn serve(&self, spawner: &embassy_executor::Spawner, handler: fn(&[u8]) -> Response<'static>) -> ! {
+    pub async fn serve(
+        &self,
+        spawner: &embassy_executor::Spawner,
+        handler: fn(&[u8]) -> Response<'static>,   // correct signature
+    ) -> ! {
         loop {
             let mut rx_buffer = [0; RX];
             let mut tx_buffer = [0; TX];
-            let mut socket = TcpSocket::new(self.stack, &mut rx_buffer, &mut tx_buffer);
+            let mut socket = TcpSocket::new(self.stack.clone(), &mut rx_buffer, &mut tx_buffer);
             if let Err(e) = socket.accept(self.port).await {
                 continue;
             }
-            // Spawn task, move the handler (function pointer is Copy)
             spawner.spawn(handle_connection(socket, handler)).unwrap();
         }
     }
 }
 
 #[embassy_executor::task]
-async fn handle_connection(mut socket: TcpSocket<'static>, handler: fn(&[u8]) -> Response<'static>) {
+async fn handle_connection<D: embassy_net::Driver>(
+    mut socket: TcpSocket<'static, D>,
+    handler: fn(&[u8]) -> Response<'static>,   // correct signature
+) {
     let mut buf = [0; 1024];
     let n = match socket.read(&mut buf).await {
         Ok(n) => n,
