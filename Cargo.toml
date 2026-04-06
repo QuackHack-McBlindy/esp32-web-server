@@ -1,6 +1,6 @@
 [package]
 name = "esp32-web-server"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["QuackHack-McBlindy"]
 license = "MIT"
 description = "no_std web-server library using embassy-net"
@@ -11,7 +11,7 @@ categories = ["embedded"]
 edition = "2021"
 
 [dependencies]
-embassy-executor = { version = "0.5", default-features = false }
-embassy-net = { version = "0.4", default-features = false, features = ["tcp", "proto-ipv4", "medium-ip", "dhcpv4"] }
-embedded-io-async = "0.6"
+embassy-executor = "0.9.1"
+embassy-net = "0.7.1"
+embedded-io-async = "0.7"
 heapless = "0.8"
