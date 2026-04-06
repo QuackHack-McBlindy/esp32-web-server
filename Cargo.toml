@@ -1,6 +1,6 @@
 [package]
 name = "esp32-web-server"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["QuackHack-McBlindy"]
 license = "MIT"
 description = "no_std web-server library using embassy-net"
