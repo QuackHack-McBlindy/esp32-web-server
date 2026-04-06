@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["QuackHack-McBlindy"]
 license = "MIT"
 description = "esp32 no_std web-server library"
-repository = "https://github.com/QuackHack-McBlindy/esp32-web-server"
+repository = "https://github.com/QuackHack-McBlindy/esp32-web-server-rs"
 readme = "README.md"
 keywords = ["esp-hal", "embedded", "esp32"]
 categories = ["embedded"]
@@ -12,46 +12,22 @@ edition = "2024"
 
 
 [dependencies]
-embassy-executor = { version = "0.9.1", features = ["defmt"] }
-embassy-time = { version = "0.5.0", features = ["defmt"] }
-embassy-sync = { version = "0.8.0", features = ["defmt"] }
-embassy-futures = "0.1"
-embedded-hal-async = "1.0.0"
-embedded-hal = "1.0.0"
-# WIFI
-esp-radio = { version = "0.17.0", features = [
-  "ble",
-  "coex",
-  "defmt",
-  "esp-alloc",
-  "esp32s3",
-  "smoltcp",
-  "unstable",
-  "wifi",
-] }
-embassy-net = { version = "0.7.1", features = [
-  "defmt",
-  "dhcpv4",
-  "medium-ethernet",
-  "tcp",
-  "udp",
-] }
-smoltcp = { version = "0.12.0", default-features = false, features = [
-  "defmt",
-  "medium-ethernet",
-  "multicast",
-  "proto-dhcpv4",
-  "proto-dns",
-  "proto-ipv4",
-  "socket-dns",
-  "socket-icmp",
-  "socket-raw",
-  "socket-tcp",
-  "socket-udp",
-] }
-trouble-host = { version = "0.5.0", features = ["gatt"] }
+embassy-executor = { version = "0.5", default-features = false }
+embassy-net = { version = "0.4", default-features = false }
+embedded-io-async = "0.7"
+heapless = "0.8"
 
-embedded-io = "0.6.1"
-heapless = "0.8.0"
+[dependencies]
+embassy-executor = { version = "0.5", optional = true }
+embassy-net = { version = "0.4", optional = true }
+embedded-io-async = { version = "0.7", optional = true }
+heapless = { version = "0.8", optional = true }
 
-
+[features]
+default = []
+esp32 = [
+    "dep:embassy-executor",
+    "dep:embassy-net",
+    "dep:embedded-io-async",
+    "dep:heapless",
+]
