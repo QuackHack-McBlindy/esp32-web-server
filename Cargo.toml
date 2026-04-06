@@ -7,15 +7,17 @@ description = "esp32 no_std web-server library"
 repository = "https://github.com/QuackHack-McBlindy/esp32-web-server-rs"
 readme = "README.md"
 keywords = ["esp-hal", "embedded", "esp32"]
-categories = ["development-tools::embedded"]
+categories = ["embedded"]
 edition = "2024"
 
 
 [dependencies]
-# Async
 embassy-executor = { version = "0.9.1", features = ["defmt"] }
 embassy-time = { version = "0.5.0", features = ["defmt"] }
-
+embassy-sync = { version = "0.8.0", features = ["defmt"] }
+embassy-futures = "0.1"
+embedded-hal-async = "1.0.0"
+embedded-hal = "1.0.0"
 # WIFI
 esp-radio = { version = "0.17.0", features = [
   "ble",
@@ -51,3 +53,5 @@ trouble-host = { version = "0.5.0", features = ["gatt"] }
 
 embedded-io = "0.6.1"
 heapless = "0.8.0"
+
+
