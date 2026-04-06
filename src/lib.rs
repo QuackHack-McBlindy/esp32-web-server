@@ -1,6 +1,7 @@
 #![no_std]
 
 use core::marker::PhantomData;
+use embassy_net::driver::Driver;
 use embassy_net::tcp::{Error, TcpSocket};
 use embassy_net::Stack;
 use embedded_io_async::Write;
@@ -48,13 +49,13 @@ impl<'a> Response<'a> {
     }
 }
 
-pub struct WebServer<D: embassy_net::Driver, const RX: usize, const TX: usize> {
+pub struct WebServer<D: Driver, const RX: usize, const TX: usize> {
     stack: Stack<D>,
     port: u16,
     _phantom: PhantomData<[u8; RX]>,
 }
 
-impl<D: embassy_net::Driver, const RX: usize, const TX: usize> WebServer<D, RX, TX> {
+impl<D: Driver, const RX: usize, const TX: usize> WebServer<D, RX, TX> {
     pub fn new(stack: Stack<D>, port: u16) -> Self {
         Self {
             stack,
@@ -63,36 +64,27 @@ impl<D: embassy_net::Driver, const RX: usize, const TX: usize> WebServer<D, RX, 
         }
     }
 
-    pub async fn serve(
-        &self,
-        spawner: &embassy_executor::Spawner,
-        handler: fn(&[u8]) -> Response<'static>,   // correct signature
-    ) -> ! {
+    /// Serve requests forever, handling one connection at a time.
+    pub async fn serve(&self, handler: fn(&[u8]) -> Response<'static>) -> ! {
         loop {
             let mut rx_buffer = [0; RX];
             let mut tx_buffer = [0; TX];
-            let mut socket = TcpSocket::new(self.stack.clone(), &mut rx_buffer, &mut tx_buffer);
+            let mut socket = TcpSocket::new(&self.stack, &mut rx_buffer, &mut tx_buffer);
             if let Err(e) = socket.accept(self.port).await {
                 continue;
             }
-            spawner.spawn(handle_connection(socket, handler)).unwrap();
+
+            let mut buf = [0; 1024];
+            let n = match socket.read(&mut buf).await {
+                Ok(n) => n,
+                Err(_) => continue,
+            };
+            if n == 0 {
+                continue;
+            }
+
+            let response = handler(&buf[..n]);
+            let _ = response.write_to(&mut socket).await;
         }
     }
-}
-
-#[embassy_executor::task]
-async fn handle_connection<D: embassy_net::Driver>(
-    mut socket: TcpSocket<'static, D>,
-    handler: fn(&[u8]) -> Response<'static>,   // correct signature
-) {
-    let mut buf = [0; 1024];
-    let n = match socket.read(&mut buf).await {
-        Ok(n) => n,
-        Err(_) => return,
-    };
-    if n == 0 {
-        return;
-    }
-    let response = handler(&buf[..n]);
-    let _ = response.write_to(&mut socket).await;
 }

@@ -8,8 +8,7 @@ repository = "https://github.com/QuackHack-McBlindy/esp32-web-server"
 readme = "README.md"
 keywords = ["embassy", "embedded", "http", "no-std"]
 categories = ["embedded"]
-edition = "2024"
-
+edition = "2021"
 
 [dependencies]
 embassy-executor = { version = "0.5", default-features = false }
